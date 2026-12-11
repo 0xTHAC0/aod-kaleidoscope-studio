@@ -27,6 +27,24 @@ function textureFor(preset, index) {
   const glow=c.createRadialGradient(W*.5,H*.5,20,W*.5,H*.5,H*.65);glow.addColorStop(0,'rgba(255,255,255,.1)');glow.addColorStop(1,'rgba(0,0,0,0)');c.globalAlpha=1;c.fillStyle=glow;c.fillRect(0,0,W,H);c.globalCompositeOperation='source-over';return canvas;
 }
 state.textures=presets.map(textureFor);
+const imageState = presets.map(() => 'idle');
+
+function normalizeImage(image) {
+  const canvas = document.createElement('canvas'), c = canvas.getContext('2d');
+  canvas.width = W; canvas.height = H; c.fillStyle = '#000'; c.fillRect(0, 0, W, H);
+  const scale = Math.min(W / image.naturalWidth, H / image.naturalHeight);
+  const width = image.naturalWidth * scale, height = image.naturalHeight * scale;
+  c.drawImage(image, (W - width) / 2, (H - height) / 2, width, height);
+  return canvas;
+}
+function loadPresetImage(index) {
+  if (imageState[index] !== 'idle') return;
+  imageState[index] = 'loading';
+  const image = new Image();
+  image.onload = () => { state.textures[index] = normalizeImage(image); imageState[index] = 'loaded'; };
+  image.onerror = () => { imageState[index] = 'fallback'; };
+  image.src = `assets/${presets[index].id}.png`;
+}
 
 function drawKaleidoscope(c,w,h,texture,N,x,y,theta,bloom=1){
   c.clearRect(0,0,w,h);const cx=w/2,cy=h/2,r=Math.min(w,h)*.47*bloom,slice=Math.PI*2/N,scale=r/112,angle=theta*Math.PI/180;c.save();c.translate(cx,cy);
@@ -45,14 +63,14 @@ function sync(){
 }
 function setTarget(x,y,theta,animate=true){x=Math.max(60,Math.min(444,x));y=Math.max(80,Math.min(928,y));theta=(theta%360+360)%360;state.target=[x,y,theta];if(!animate){state.start=[x,y,theta];state.x=x;state.y=y;state.theta=theta}sync()}
 function wake(random=true){const p=presets[state.selected];if(random){let n=Math.floor(Math.random()*5);if(n===state.seed)n=(n+1)%5;state.seed=n}const [x,y,t]=p.seeds[state.seed];state.start=[x+(Math.random()-.5)*90,y+(Math.random()-.5)*130,t-40];setTarget(x,y,t);state.awake=true;state.wake=.04;dom.sleep.style.opacity=0}
-function choose(index){state.selected=index;state.seed=0;state.N=presets[index].N;dom.presets.querySelectorAll('.preset').forEach((b,i)=>b.classList.toggle('active',i===index));wake(false);sync()}
+function choose(index){state.selected=index;state.seed=0;state.N=presets[index].N;loadPresetImage(index);dom.presets.querySelectorAll('.preset').forEach((b,i)=>b.classList.toggle('active',i===index));wake(false);sync()}
 function thumbnail(canvas,index,time){const p=presets[index],s=p.seeds[0];drawKaleidoscope(canvas.getContext('2d'),112,112,state.textures[index],index===state.selected?state.N:p.N,s[0]+Math.sin(time+index)*5,s[1],s[2]+time*4)}
 function buildPresets(){presets.forEach((p,index)=>{const b=document.createElement('button'),can=document.createElement('canvas');b.className='preset';b.type='button';b.title=p.name;can.width=can.height=112;b.append(can,document.createTextNode(`${p.id}.png`));b.onclick=()=>choose(index);dom.presets.append(b)})}
 function updateClock(){if(!dom['clock-toggle'].checked){dom.clock.textContent='10:08';dom.date.textContent='Tuesday, September 24';return}const d=new Date();dom.clock.textContent=d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',hour12:false});dom.date.textContent=d.toLocaleDateString([], {weekday:'long',month:'long',day:'numeric'})}
 function notice(text){dom.toast.textContent=text;dom.toast.classList.add('show');clearTimeout(notice.timer);notice.timer=setTimeout(()=>dom.toast.classList.remove('show'),2500)}
 function loop(now){const dt=Math.min((now-state.last)/1000,.1);state.last=now;state.elapsed+=dt*state.speed;state.wake=state.awake?Math.min(1,state.wake+dt*(.95+state.speed*.45)):Math.max(0,state.wake-dt*2.5);const ease=1-(1-state.wake)**3;const drift=state.dragging?0:1;state.x=state.start[0]+(state.target[0]-state.start[0])*ease+Math.sin(state.elapsed*.7)*5.5*drift;state.y=state.start[1]+(state.target[1]-state.start[1])*ease+Math.cos(state.elapsed*.55)*7.5*drift;state.theta=(state.start[2]+(state.target[2]-state.start[2])*ease+state.elapsed*5.5*drift+3600)%360;drawKaleidoscope(ctx.aod,560,560,state.textures[state.selected],state.N,state.x,state.y,state.theta,.42+.58*ease);if(dom['inspector-toggle'].checked)drawSource();dom.presets.querySelectorAll('canvas').forEach((can,i)=>thumbnail(can,i,state.elapsed));if(!state.dragging)sync();requestAnimationFrame(loop)}
 function toggle(){state.awake=!state.awake;if(state.awake)wake(true);else dom.sleep.style.opacity=1}
-function upload(file){if(!file?.type.startsWith('image/'))return;const img=new Image();img.onload=()=>{const c=document.createElement('canvas'),x=c.getContext('2d');c.width=W;c.height=H;x.fillStyle='#000';x.fillRect(0,0,W,H);const scale=Math.min(W/img.width,H/img.height),dw=img.width*scale,dh=img.height*scale;x.drawImage(img,(W-dw)/2,(H-dh)/2,dw,dh);state.textures[state.selected]=c;wake(true);notice(`Loaded ${file.name}`)};img.src=URL.createObjectURL(file)}
+function upload(file){if(!file?.type.startsWith('image/'))return;const img=new Image();img.onload=()=>{state.textures[state.selected]=normalizeImage(img);wake(true);notice(`Loaded ${file.name}`)};img.src=URL.createObjectURL(file)}
 buildPresets();choose(1);updateClock();setInterval(updateClock,1000);requestAnimationFrame(loop);
 dom.screen.onclick=toggle;dom.power.onclick=(e)=>{e.stopPropagation();toggle()};dom.seed.onclick=()=>wake(true);dom.apply.onclick=()=>{wake(true);notice(`Applied ${presets[state.selected].name}`)};dom.upload.onchange=e=>upload(e.target.files[0]);
 dom['battery-toggle'].onchange=e=>dom.battery.hidden=!e.target.checked;dom['clock-toggle'].onchange=updateClock;dom['inspector-toggle'].onchange=e=>dom.inspector.hidden=!e.target.checked;dom.n.oninput=e=>{state.N=+e.target.value;sync()};dom.speed.oninput=e=>{state.speed=+e.target.value;sync()};dom.x.oninput=e=>setTarget(+e.target.value,state.target[1],state.target[2],false);dom.y.oninput=e=>setTarget(state.target[0],+e.target.value,state.target[2],false);dom.theta.oninput=e=>setTarget(state.target[0],state.target[1],+e.target.value,false);
