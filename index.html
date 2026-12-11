@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#09090b" />
+    <meta name="description" content="An interactive always-on-display kaleidoscope studio." />
+    <title>AOD Kaleidoscope Studio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="drop" id="drop">Drop an image to load it into the polar slicer</div>
+    <header class="masthead"><a href="./" aria-label="AOD Kaleidoscope Studio home">AOD / KALEIDOSCOPE</a><span>Polar texture slicer</span></header>
+    <main class="studio">
+      <section class="phone-wrap" aria-label="Always-on display preview">
+        <div class="phone">
+          <button class="power" id="power" aria-label="Toggle always-on display"></button>
+          <button class="screen" id="screen" aria-label="Tap to sleep or wake the display">
+            <span class="notch"></span><span class="badge" id="badge"></span>
+            <canvas id="aod" width="560" height="560"></canvas>
+            <span class="clock" id="clock">10:08</span><span class="date" id="date">Tuesday, September 24</span>
+            <span class="battery" id="battery">100% <i></i></span><span class="finger">◎</span>
+            <span class="sleep" id="sleep"></span>
+          </button>
+        </div>
+      </section>
+      <section class="panel controls" aria-labelledby="studio-title">
+        <div class="handle"></div><div class="title-row"><div><h1 id="studio-title">Kaleidoscope</h1><p id="subtitle"></p></div><button class="apply" id="apply">Apply</button></div>
+        <p class="intro">Every kaleidoscope contains five patterns. A fresh one blooms whenever the display wakes.</p>
+        <div class="control-heading"><strong>Style</strong><div><button class="quiet" id="seed">Seed 1 / 5</button><label class="upload">Upload texture<input id="upload" type="file" accept="image/*" /></label></div></div>
+        <div class="presets" id="presets" aria-label="Kaleidoscope styles"></div>
+        <hr />
+        <label class="switch-row"><span><b>Show battery status</b><small>Display charge below the date</small></span><input id="battery-toggle" type="checkbox" checked /></label>
+        <label class="switch-row"><span><b>Live system clock</b><small>Use the current local time</small></span><input id="clock-toggle" type="checkbox" /></label>
+        <label class="switch-row"><span><b>Show source texture</b><small>Inspect the sampling aperture</small></span><input id="inspector-toggle" type="checkbox" checked /></label>
+        <hr />
+        <label class="range"><span>Mirror symmetry slices <output id="n-output"></output></span><input id="n" type="range" min="4" max="20" value="12" /></label>
+        <label class="range"><span>Morph &amp; bloom speed <output id="speed-output"></output></span><input id="speed" type="range" min="0" max="2.5" step=".1" value="1" /></label>
+        <div class="coordinates">
+          <label class="range"><span>x <output id="x-output"></output></span><input id="x" type="range" min="60" max="444" value="252" /></label>
+          <label class="range"><span>y <output id="y-output"></output></span><input id="y" type="range" min="80" max="928" value="398" /></label>
+          <label class="range"><span>θ <output id="theta-output"></output></span><input id="theta" type="range" min="0" max="360" step=".5" value="39.2" /></label>
+        </div><p class="toast" id="toast" role="status"></p>
+      </section>
+      <aside class="panel inspector" id="inspector" aria-labelledby="inspector-title">
+        <p class="eyebrow">DATA SHEET / POLAR SLICER</p><h2 id="inspector-title"></h2><p class="hint">Drag the texture or scroll to scrub the aperture.</p>
+        <canvas id="source" width="504" height="1008" aria-label="Source texture inspector"></canvas>
+        <dl><div><dt>N slices</dt><dd id="tele-n"></dd></div><div><dt>x position</dt><dd id="tele-x"></dd></div><div><dt>y position</dt><dd id="tele-y"></dd></div><div><dt>image size</dt><dd>504 × 1008</dd></div><div><dt>rotation</dt><dd id="tele-theta"></dd></div></dl>
+      </aside>
+    </main><footer>Made for OLED-black screens · Canvas 2D · No texture assets required</footer>
+    <script src="app.js"></script>
+  </body>
+</html>
