@@ -11,11 +11,13 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="styles.css" />
     <link rel="stylesheet" href="ambient.css" />
+    <link rel="stylesheet" href="android.css" />
   </head>
   <body>
     <div class="drop" id="drop">Drop an image to load it into the polar slicer</div>
     <header class="masthead"><a href="./" aria-label="AOD Kaleidoscope Studio home">AOD / KALEIDOSCOPE</a><span>Polar texture slicer</span></header>
     <main class="studio">
+      <section class="android-home" id="android-home" hidden><h1>Ambient display</h1><p>Choose a visual state, then use it in the app or as your Android screen saver.</p><button class="apply" id="android-start">Start ambient</button><button class="quiet" id="config-toggle">Open configuration</button></section>
       <section class="phone-wrap" aria-label="Always-on display preview">
         <div class="phone">
           <button class="power" id="power" aria-label="Toggle always-on display"></button>
