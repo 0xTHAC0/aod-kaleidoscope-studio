@@ -10,6 +10,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="ambient.css" />
   </head>
   <body>
     <div class="drop" id="drop">Drop an image to load it into the polar slicer</div>
@@ -28,7 +29,7 @@
         </div>
       </section>
       <section class="panel controls" aria-labelledby="studio-title">
-        <div class="handle"></div><div class="title-row"><div><h1 id="studio-title">Kaleidoscope</h1><p id="subtitle"></p></div><button class="apply" id="apply">Apply</button></div>
+        <div class="handle"></div><div class="title-row"><div><h1 id="studio-title">Kaleidoscope</h1><p id="subtitle"></p></div><button class="apply" id="apply">Start ambient</button></div>
         <p class="intro">Every kaleidoscope contains five patterns. A fresh one blooms whenever the display wakes.</p>
         <div class="control-heading"><strong>Style</strong><div><button class="quiet" id="seed">Seed 1 / 5</button><label class="upload">Upload texture<input id="upload" type="file" accept="image/*" /></label></div></div>
         <div class="presets" id="presets" aria-label="Kaleidoscope styles"></div>
@@ -43,7 +44,7 @@
           <label class="range"><span>x <output id="x-output"></output></span><input id="x" type="range" min="60" max="444" value="252" /></label>
           <label class="range"><span>y <output id="y-output"></output></span><input id="y" type="range" min="80" max="928" value="398" /></label>
           <label class="range"><span>θ <output id="theta-output"></output></span><input id="theta" type="range" min="0" max="360" step=".5" value="39.2" /></label>
-        </div><p class="toast" id="toast" role="status"></p>
+        </div><div class="ambient-actions"><button class="quiet" id="dream-settings">Set up Android screen saver</button></div><p class="toast" id="toast" role="status"></p>
       </section>
       <aside class="panel inspector" id="inspector" aria-labelledby="inspector-title">
         <p class="eyebrow">DATA SHEET / POLAR SLICER</p><h2 id="inspector-title"></h2><p class="hint">Drag the texture or scroll to scrub the aperture.</p>
@@ -51,6 +52,7 @@
         <dl><div><dt>N slices</dt><dd id="tele-n"></dd></div><div><dt>x position</dt><dd id="tele-x"></dd></div><div><dt>y position</dt><dd id="tele-y"></dd></div><div><dt>image size</dt><dd>504 × 1008</dd></div><div><dt>rotation</dt><dd id="tele-theta"></dd></div></dl>
       </aside>
     </main><footer>Made for OLED-black screens · Canvas 2D · No texture assets required</footer>
+    <section class="ambient" id="ambient" hidden aria-label="Ambient display"><canvas id="ambient-canvas" width="720" height="720"></canvas><div class="ambient-info"><time id="ambient-clock"></time><span id="ambient-date"></span><span id="ambient-battery"></span></div><p id="ambient-hint">Tap to return to the Studio</p></section>
     <script src="app.js"></script>
   </body>
 </html>
