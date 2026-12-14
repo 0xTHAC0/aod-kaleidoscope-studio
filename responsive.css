@@ -1,0 +1,8 @@
+@media (max-width: 720px) {
+  .studio > .controls,
+  .studio > .inspector {
+    width: 100%;
+    max-width: 460px;
+    justify-self: center;
+  }
+}
